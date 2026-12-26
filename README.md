@@ -1,63 +1,68 @@
-# Recursive Descent Parser
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/wordmark-dark.svg">
+    <img src="design/wordmark.svg" width="420" alt="rdparser">
+  </picture>
+</h1>
 
-## Overview
+<p align="center"><b>Write some maths, and see if it makes sense.</b><br>A small calculator that shows how computers read.</p>
 
-This repository contains a Java implementation of a recursive descent parser designed to validate and evaluate arithmetic expressions. The project demonstrates core principles of compiler construction, including lexical analysis (tokenization), parsing, and expression evaluation. It uses a predictive parsing algorithm based on a predefined context-free grammar to check the syntax of an input expression. If the expression is valid, it is converted to postfix notation and evaluated.
 
-## Features
+rdparser checks if an expression is well written. If it is, it gives you the answer. If it isn't, it rejects it.
 
-*   **Syntax Validation:** Uses a predictive, stack-based parser to validate arithmetic expressions against a formal grammar.
-*   **Expression Evaluation:** Calculates the result of syntactically correct expressions.
-*   **Operator Support:** Supports addition (`+`), subtraction (`-`), multiplication (`*`), division (`/`), and exponentiation (`^`).
-*   **Operator Precedence:** Correctly handles the standard order of operations.
-*   **Parentheses:** Supports grouping of sub-expressions using `()`.
-*   **Unary Minus:** Correctly interprets and processes negative numbers at the beginning of an expression or after an operator.
-*   **Error Reporting:** Provides basic console feedback for syntactically incorrect expressions.
+## What you can write
 
-## How It Works
+| You write | It says |
+|---|---|
+| `2+3*4` | 14.0 |
+| `(2+3)*4` | 20.0 |
+| `2*-3` | -6.0 |
+| `10/4` | 2.5 |
+| `3+4*2/(1-5)^2` | 3.5 |
+| `2+*3` | Rejected input |
+| `(2+3` | Rejected input |
 
-The application processes an input string through a pipeline of components to validate and evaluate it.
+## How it reads
 
-1.  **Tokenizer (`TokenMgr.java`)**
-    The `TokenMgr` class acts as the lexical analyzer. It scans the raw input string character by character and converts it into a sequence of tokens. Each token represents a category like a number (`n`), an operator (`+`, `-`, `*`, `/`, `^`), or a parenthesis. It includes special logic to distinguish a binary subtraction operator from a unary minus, representing the latter with a unique character (`—`) to simplify parsing.
+1. **It splits the text into pieces:** numbers, signs and brackets.
+2. **It checks the order,** with the rules of a grammar. After a `+`, for example, there has to be a number or a bracket.
+3. **It rearranges them** so there are no brackets: `2+3*4` becomes `2 3 4 * +`.
+4. **It solves it** from left to right.
 
-2.  **Parser (`Parser.java`)**
-    The `Parser` implements a predictive recursive descent parser. It uses a stack and the stream of tokens from `TokenMgr` to determine if the expression is syntactically valid according to the grammar rules. If the sequence of tokens can be successfully derived from the grammar, the expression is considered valid.
+[See each step in detail](docs/details.md)
 
-3.  **Infix to Postfix Conversion (`Infix.java`)**
-    Once an expression is validated, the `Infix` class converts it from standard infix notation to postfix notation (Reverse Polish Notation or RPN). This conversion is achieved using a variant of the Shunting-yard algorithm, which processes tokens and manages an operator stack to handle precedence and associativity correctly.
+## Get it
 
-4.  **Postfix Evaluation (`Postfix.java`)**
-    The `Postfix` class takes the RPN expression and evaluates it using a stack-based algorithm. It iterates through the postfix tokens, pushing numbers onto a stack. When an operator is encountered, it pops the required number of operands, performs the calculation, and pushes the result back onto the stack. The final result is the last value remaining on the stack.
+You need [Java](https://adoptium.net) 14 or later. Then:
 
-## Grammar
+```sh
+git clone https://github.com/dejesusbg/rdparser.git && cd rdparser
+javac -encoding UTF-8 -d out src/data/*.java src/test/*.java
+java -cp out test.RDParser
+```
 
-The parser validates the input expression against the following context-free grammar productions:
+## How to use it
 
-1.  `E -> I T`
-2.  `I -> + T | - T | ε`
-3.  `T -> P F`
-4.  `P -> * F | / F | ε`
-5.  `F -> B A`
-6.  `B -> ^ A | ε`
-7.  `A -> ( E ) | N`
-8.  `N -> n` (where `n` is any valid real number)
+1. **Write an expression** in the window that opens, and press Return.
+2. **Look at the answer.** It asks for another one after that.
+3. **Click Cancel** when you're done.
 
-Each non-terminal represents:
-*   `E`: Expression
-*   `I`: Operation (addition or subtraction)
-*   `T`: Term
-*   `P`: Product (multiplication or division)
-*   `F`: Factor
-*   `B`: Base (exponentiation)
-*   `A`: Atom
-*   `N`: Number
+## Can you trust it?
 
-## How to Run
+It's for learning, so a few things aren't like in your calculator:
 
-The project is a standard Java application with a simple graphical user interface provided by `javax.swing.JOptionPane`.
+- `2^3^2` is 64. It goes from left to right, and in maths it would be 512.
+- `-2^2` is 4, not -4. It takes the minus as part of the number.
+- It keeps about 7 digits, so long numbers are rounded.
 
-1.  Compile the Java source files located in the `src` directory.
-2.  Run the `main` method in the `test.RDParser` class.
-3.  An input dialog box will appear, prompting you to enter an arithmetic expression.
-4.  After submitting the expression, a message dialog will display the original input and the calculated result if the expression is valid. If it is syntactically incorrect, it will show a "Rejected input" message.
+## Questions
+
+**Why was my expression rejected?** Look at the Terminal. It says which piece it didn't expect.
+
+**Does it have functions, like `sin`, or letters, like `x`?** No. Only numbers, `+`, `-`, `*`, `/`, `^` and brackets.
+
+**What does the name mean?** Recursive descent parser. It's a way of reading that starts with the whole expression and goes down to each number.
+
+## Want to help?
+
+Making `^` go from right to left would be a great first change. [Open an issue](https://github.com/dejesusbg/rdparser/issues) or send a pull request.
