@@ -66,3 +66,5 @@ It's for learning, so a few things aren't like in your calculator:
 ## Want to help?
 
 Making `^` go from right to left would be a great first change. [Open an issue](https://github.com/dejesusbg/rdparser/issues) or send a pull request.
+
+[MIT license](LICENSE)
